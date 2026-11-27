@@ -141,3 +141,30 @@ which regenerates the committed `dist/octane` directory and its
 
 The built workload can be loaded within the harness at e.g.
 `http://localhost:8080/?developerMode&suites=ChatStream-Octane`.
+
+### Running in a JavaScript shell
+
+`index.js` runs the built workload in a JavaScript shell (SpiderMonkey's `js`,
+or V8's `d8`), from this directory or the repository root:
+
+    js index.js
+    d8 --allow-natives-syntax index.js
+
+To run N iterations, each in a fresh global of one VM, as the browser reloads
+the workload's frame, use `shell-reload.js` from this directory:
+
+    js ../../shell-reload.js -- index.js N
+
+The workload is asynchronous, so it tells `shell-reload.js` when an
+iteration ends (through `__shellIterationWait()`), and then shuts its page
+down, dropping its pending timers and frames, so that none of its work runs
+during the next iteration.
+
+It loads `polyfill.js`, a browser shim, then `dist/octane/`, and runs the
+ChatStream-Octane steps of `suites-experimental/suites.mjs` the way the
+harness's async step runner does, printing a `RESULTS-<step> <ms>` line per
+step and a `RESULTS-Total <ms>` line. Keep its steps in sync with the suite's.
+The shim has no style or layout: an element's size is a deterministic
+approximation, which only the composer's ResizeObservers and the message
+list's `scrollHeight` read. (`--allow-natives-syntax` lets `d8` drain
+microtasks after each animation frame callback, as a browser does.)
