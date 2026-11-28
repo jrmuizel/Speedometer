@@ -134,19 +134,12 @@ export function resetCourses() {
   activeCourseId = null;
   openCourseId = null;
   isEditMode = false;
+  // Before the tab is first shown there is no component to reset. It will
+  // start out empty, so there is nothing to clear. Don't write to
+  // #courses-view: Angular inserts the tab next to an anchor inside it.
   const comp = getCoursesComponent();
   if (comp && typeof comp.reset === 'function') {
     comp.reset();
-    return;
-  }
-  const container = document.getElementById('courses-view');
-  if (container) {
-    container.innerHTML = `
-      <div id="courses-empty" class="empty-state">
-        <span class="material-symbols-rounded empty-icon">route</span>
-        <div class="empty-text">No courses created yet</div>
-      </div>
-    `;
   }
 }
 

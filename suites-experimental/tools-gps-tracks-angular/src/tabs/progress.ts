@@ -81,19 +81,12 @@ export function destroyEvolutionPlots() {
 export function resetEvolution() {
   destroyEvolutionPlots();
   currentEvolutionGrouping = 'week';
+  // Before the tab is first shown there is no component to reset. It will
+  // start out empty, so there is nothing to clear. Don't write to
+  // #evolution-view: Angular inserts the tab next to an anchor inside it.
   const comp = getEvolutionComponent();
   if (comp && typeof comp.reset === 'function') {
     comp.reset();
-    return;
-  }
-  const container = document.getElementById('evolution-view');
-  if (container) {
-    container.innerHTML = `
-      <div id="evolution-empty" class="empty-state">
-        <span class="material-symbols-rounded empty-icon">no_sim</span>
-        <div class="empty-text">Select a track for progress analysis</div>
-      </div>
-    `;
   }
 }
 
